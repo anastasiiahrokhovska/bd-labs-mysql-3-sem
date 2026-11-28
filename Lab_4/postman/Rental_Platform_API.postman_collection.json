@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Rental Platform API — Lab 4",
-    "description": "CRUD, M:1 та M:M запити для rental_platform",
+    "description": "CRUD та M:1 / M:M для rental_platform. Запусти Flask API перед використанням.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,7 +11,7 @@
     },
     {
       "key": "testUserId",
-      "value": "11"
+      "value": ""
     }
   ],
   "item": [
@@ -23,87 +23,133 @@
       }
     },
     {
-      "name": "List tables",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/tables"
-      }
-    },
-    {
-      "name": "READ — users",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/users"
-      }
-    },
-    {
-      "name": "CREATE — user",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "CRUD — Users",
+      "item": [
+        {
+          "name": "READ — list users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users"
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"full_name\": \"Postman Test User\",\n  \"email\": \"postman.test@example.com\",\n  \"phone\": \"+380991234567\",\n  \"role\": \"tenant\"\n}"
         },
-        "url": "{{baseUrl}}/api/users"
-      }
-    },
-    {
-      "name": "UPDATE — user (replace ID if needed)",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+        {
+          "name": "CREATE — user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.collectionVariables.set('testUserId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Test User\",\n  \"email\": \"postman.test@example.com\",\n  \"phone\": \"+380991234567\",\n  \"role\": \"tenant\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users"
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"phone\": \"+380991112233\"\n}"
         },
-        "url": "{{baseUrl}}/api/users/{{testUserId}}"
-      }
+        {
+          "name": "UPDATE — created user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+380991112233\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/{{testUserId}}"
+          }
+        },
+        {
+          "name": "DELETE — created user",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/users/{{testUserId}}"
+          }
+        }
+      ]
     },
     {
-      "name": "DELETE — user (replace ID if needed)",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/api/users/{{testUserId}}"
-      }
+      "name": "CRUD — Properties",
+      "item": [
+        {
+          "name": "READ — list properties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties"
+          }
+        },
+        {
+          "name": "READ — one property",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties/1"
+          }
+        }
+      ]
     },
     {
-      "name": "M:1 — properties with owners",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/properties/with-owners"
-      }
+      "name": "Relationship M:1",
+      "item": [
+        {
+          "name": "Properties for owner 1",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/owners/1/properties"
+          }
+        },
+        {
+          "name": "Properties in Lviv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cities/Lviv/properties"
+          }
+        }
+      ]
     },
     {
-      "name": "M:1 — properties for owner 1",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/owners/1/properties"
-      }
-    },
-    {
-      "name": "M:M — amenities for property 1",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/properties/1/amenities"
-      }
-    },
-    {
-      "name": "M:M — all properties with amenities",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/properties/with-amenities"
-      }
+      "name": "Relationship M:M",
+      "item": [
+        {
+          "name": "Amenities for property 1",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties/1/amenities"
+          }
+        },
+        {
+          "name": "Attach amenity 2 to property 1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/properties/1/amenities/2"
+          }
+        },
+        {
+          "name": "Detach amenity 2 from property 1",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/properties/1/amenities/2"
+          }
+        }
+      ]
     }
   ]
 }
