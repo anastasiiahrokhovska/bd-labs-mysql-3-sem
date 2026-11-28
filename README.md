@@ -20,3 +20,11 @@
 Сумісність: MySQL 8.0+.
 
 Оригінальні файли лабораторних №1 та №2 потрібно додати окремо — їх не варто підміняти неперевіреними версіями.
+
+## Лабораторна робота №4
+
+- [Lab_4/README.md](Lab_4/README.md) — опис архітектури Flask REST API, налаштування, запуск і приклади CRUD та зв'язків.
+- [Lab_4/app.py](Lab_4/app.py) — точка входу Flask-застосунку.
+- [Lab_4/postman/Rental_Platform_API.postman_collection.json](Lab_4/postman/Rental_Platform_API.postman_collection.json) — колекція запитів для Postman.
+
+Для запуску API спочатку виконайте SQL-скрипт лабораторної №3, а потім дотримуйтеся інструкцій у README лабораторної №4.
