@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "Rental Platform API — Lab 4",
+    "description": "CRUD, M:1 та M:M запити для rental_platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "testUserId",
+      "value": "11"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "List tables",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tables"
+      }
+    },
+    {
+      "name": "READ — users",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "CREATE — user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Postman Test User\",\n  \"email\": \"postman.test@example.com\",\n  \"phone\": \"+380991234567\",\n  \"role\": \"tenant\"\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "UPDATE — user (replace ID if needed)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"+380991112233\"\n}"
+        },
+        "url": "{{baseUrl}}/api/users/{{testUserId}}"
+      }
+    },
+    {
+      "name": "DELETE — user (replace ID if needed)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/{{testUserId}}"
+      }
+    },
+    {
+      "name": "M:1 — properties with owners",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/properties/with-owners"
+      }
+    },
+    {
+      "name": "M:1 — properties for owner 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/owners/1/properties"
+      }
+    },
+    {
+      "name": "M:M — amenities for property 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/properties/1/amenities"
+      }
+    },
+    {
+      "name": "M:M — all properties with amenities",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/properties/with-amenities"
+      }
+    }
+  ]
+}
