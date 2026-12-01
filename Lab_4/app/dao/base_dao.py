@@ -2,7 +2,11 @@ from app.db import get_cursor
 
 
 class BaseDAO:
-    """Generic DAO. Table and column names come only from server-side metadata."""
+    """Generic DAO: the same four operations for any table.
+
+    Table and column names come only from RESOURCE_CONFIG on the server;
+    values from the client are always passed as %s parameters.
+    """
 
     def __init__(self, table, primary_key, columns):
         self.table = table
@@ -23,8 +27,6 @@ class BaseDAO:
 
     def insert(self, data):
         fields = [key for key in data if key in self.columns]
-        if not fields:
-            raise ValueError("At least one valid field is required.")
         names = ", ".join(f"`{field}`" for field in fields)
         placeholders = ", ".join(["%s"] * len(fields))
         values = tuple(data[field] for field in fields)
@@ -34,9 +36,7 @@ class BaseDAO:
             return cursor.lastrowid
 
     def update(self, record_id, data):
-        fields = [key for key in data if key in self.columns and key != self.primary_key]
-        if not fields:
-            raise ValueError("At least one updatable field is required.")
+        fields = [key for key in data if key in self.columns]
         assignments = ", ".join(f"`{field}` = %s" for field in fields)
         values = tuple(data[field] for field in fields) + (record_id,)
         sql = f"UPDATE `{self.table}` SET {assignments} WHERE `{self.primary_key}` = %s"

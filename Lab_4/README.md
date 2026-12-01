@@ -1,110 +1,74 @@
-# Лабораторна робота №4 — Flask REST API + MySQL
+# Лабораторна робота № 4 — Back-End на Flask + MySQL
 
-## Тема
-Реалізація Back-End проєкту для бази даних `rental_platform` з використанням Flask, Python та MySQL.
+REST API для бази даних `rental_platform` (платформа оренди житла, варіант 66).
+Стек: Python, Flask, MySQL, драйвер `mysql-connector-python`.
 
-> У заголовку завдання згадується Spring Boot, однак у пункті 1 прямо вимагається Flask + Python. Реалізацію виконано за вимогою пункту 1.
-
-## Структура
+## Структура проєкту
 
 ```text
 Lab_4/
 ├── app/
-│   ├── controllers/
-│   │   ├── api_controller.py
-│   │   └── web_controller.py
-│   ├── dao/
-│   │   ├── base_dao.py
-│   │   └── property_dao.py
-│   ├── dto/
-│   │   └── dto.py
-│   ├── services/
-│   │   ├── generic_service.py
-│   │   └── property_service.py
-│   ├── __init__.py
-│   └── db.py
-├── postman/
-│   └── Rental_Platform_API.postman_collection.json
-├── .env.example
-├── .gitignore
+│   ├── routes/         маршрути: URL + HTTP-метод → функція контролера
+│   ├── controllers/    обробка запиту, HTTP-статуси, JSON-відповідь
+│   ├── services/       логіка: перевірки, групування результатів
+│   ├── dao/            SQL-запити до MySQL
+│   ├── dto/            перетворення рядків БД на JSON-сумісні об'єкти
+│   ├── db.py           підключення до бази даних
+│   └── __init__.py     створення Flask-застосунку
+├── postman/            колекція запитів для Postman
+├── .env.example        приклад налаштувань підключення
 ├── requirements.txt
-└── run.py
+└── run.py              запуск сервера
 ```
 
-## 1. Підготовка бази даних
+## Запуск
 
-1. Запусти MySQL Server та відкрий MySQL Workbench.
-2. Виконай `Lab_3/Lab_3.sql`.
-3. Переконайся, що створена схема `rental_platform`.
-
-**Увага:** скрипт лабораторної №3 перестворює таблиці та видаляє наявні дані. Перед запуском зроби резервну копію важливих даних.
-
-## 2. Налаштування та запуск
-
-У терміналі відкрий каталог `Lab_4`:
+1. Створити базу даних: виконати `Lab_3/Lab_3.sql` у MySQL Workbench.
+2. У терміналі в каталозі `Lab_4`:
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
-```
-
-У файлі `.env` вкажи власний пароль MySQL у `DB_PASSWORD`.
-
-Запуск:
-
-```bash
+cp .env.example .env             # у .env вписати свій пароль MySQL
 python run.py
 ```
 
-API доступне за адресою `http://127.0.0.1:5000`. Перевірка: `GET /api/health`.
+Сервер працює на `http://127.0.0.1:5000`, перевірка: `GET /api/health`.
 
-## 3. Архітектура
+## Маршрути
 
-- **Controllers** — обробляють HTTP-запити та повертають JSON.
-- **Services** — координують операції та бізнес-логіку.
-- **DAO** — виконують SQL-запити.
-- **DTO** — перетворюють дані MySQL на JSON-сумісні об'єкти.
-- **db.py** — створює підключення до MySQL.
+### CRUD
 
-## 4. CRUD-маршрути
-
-Для підтримуваних ресурсів:
-
-| Метод | Endpoint | Дія |
+| Метод | Адреса | Дія |
 |---|---|---|
-| GET | `/api/{resource}` | Отримати всі записи |
-| GET | `/api/{resource}/{id}` | Отримати запис за ID |
-| POST | `/api/{resource}` | Створити запис |
-| PUT | `/api/{resource}/{id}` | Оновити запис |
-| DELETE | `/api/{resource}/{id}` | Видалити запис |
+| GET | `/api/{resource}` | усі записи |
+| GET | `/api/{resource}/{id}` | один запис |
+| POST | `/api/{resource}` | створити |
+| PUT | `/api/{resource}/{id}` | оновити |
+| DELETE | `/api/{resource}/{id}` | видалити |
 
-Підтримувані назви ресурсів: `users`, `property-types`, `amenities`, `accounts`, `properties`, `property-photos`, `bookings`, `reviews`, `payments`, `payouts`, `transactions`, `property-availability`.
+Ресурси: `users`, `cities`, `property-types`, `amenities`, `accounts`, `properties`,
+`property-photos`, `property-availability`, `bookings`, `reviews`, `payments`, `payouts`, `transactions`.
 
-Таблиця `property_amenities` обробляється спеціальними маршрутами M:M.
+### Зв'язок M:1 (власник — житло)
 
-## 5. Запити зі зв'язками
+- `GET /api/owners/properties` — усі власники з переліком їхнього житла
+- `GET /api/owners/{id}/properties` — житло одного власника
+- `GET /api/cities/{city}/properties` — житло в місті
 
-### M:1 — власник та його об'єкти нерухомості
+### Зв'язок M:M (житло — зручності, стикувальна таблиця `property_amenities`)
 
-- `GET /api/owners/1/properties` — об'єкти власника з ID 1.
-- `GET /api/cities/Lviv/properties` — об'єкти, розташовані у Львові.
+- `GET /api/properties/amenities` — усе житло з переліком зручностей
+- `GET /api/properties/{id}/amenities` — зручності одного житла
+- `POST /api/properties/{id}/amenities/{amenity_id}` — додати зв'язок
+- `DELETE /api/properties/{id}/amenities/{amenity_id}` — видалити зв'язок
 
-### M:M — нерухомість та зручності
+### Коди відповідей
 
-- `GET /api/properties/1/amenities` — зручності об'єкта з ID 1.
-- `POST /api/properties/1/amenities/2` — додати зручність з ID 2 до об'єкта 1.
-- `DELETE /api/properties/1/amenities/2` — видалити цей зв'язок.
+`200` — успішно, `201` — створено, `400` — помилка в даних запиту,
+`404` — запис не знайдено, `409` — конфлікт (дублікат або зовнішній ключ).
 
-## 6. Postman
+## Postman
 
-Імпортуй `postman/Rental_Platform_API.postman_collection.json` через **Postman → Import**. Колекція містить CRUD-запити, а також приклади M:1 та M:M.
-
-## 7. Безпека конфігурації
-
-Пароль MySQL зберігається локально у файлі `.env`. У GitHub розміщується лише `.env.example`; не публікуй власний пароль.
-
-## 8. Звіт
-
-Повний текст звіту: [Report.md](Report.md).
+Імпортувати `postman/Rental_Platform_API.postman_collection.json` (Import → файл).

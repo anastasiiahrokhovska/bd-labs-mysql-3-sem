@@ -1,9 +1,6 @@
-from flask import Blueprint, jsonify
-
-web = Blueprint("web", __name__)
+from flask import jsonify
 
 
-@web.get("/")
 def index():
     return jsonify({
         "project": "Rental Platform Back-End",
